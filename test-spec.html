@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>やることアプリのテスト仕様書</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; color: #1e293b; font: 13px/1.5 system-ui, sans-serif; }
+    h1 { margin: 0 0 8px; font-size: 21px; }
+    p { margin: 4px 0; }
+    dl { margin: 8px 0; }
+    dl div { display: flex; gap: 8px; }
+    dt { flex: 0 0 6.5em; font-weight: bold; }
+    dd { margin: 0; }
+    .actions { display: flex; justify-content: flex-end; margin: 10px 0 6px; }
+    button { padding: 5px 12px; border: 1px solid #334155; border-radius: 4px; background: #334155; color: white; font: inherit; cursor: pointer; }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #94a3b8; padding: 4px 6px; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+    thead { background: #e8eef6; }
+    tbody th { font-weight: normal; }
+    .number { width: 5%; }
+    .check { width: 20%; }
+    .values { width: 15%; }
+    .expected { width: 25%; }
+    .result { width: 10%; }
+    .notes { width: 25%; }
+    .choices { display: flex; flex-wrap: wrap; gap: 2px 7px; }
+    .choices label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; cursor: pointer; }
+    .choices input { margin: 0; }
+    textarea { display: block; width: 100%; min-width: 0; padding: 3px; border: 1px solid #94a3b8; border-radius: 3px; resize: vertical; font: inherit; }
+    .print-notes { display: none; }
+
+    @page { size: A4 landscape; margin: 9mm; }
+    @media print {
+      body { padding: 0; color: black; font-size: 9pt; }
+      table { font-size: 8pt; }
+      th, td { padding: 3px 4px; }
+      .actions, textarea, .choices input { display: none; }
+      .choices input + span::before { content: "○ "; }
+      .choices input:checked + span::before { content: "● "; }
+      .print-notes { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+  <h1>やることアプリのテスト仕様書</h1>
+  <p>開始時は一覧に5件あります。上から順に確認し、結果を選んでください。NGの場合は、実際に表示された文や画面の状態を「備考/NG」に書いてください。</p>
+  <p>04〜11はその都度Aの値を基準にし、指定した欄だけ変えます。「あ」255文字は「ああああああああああ」を25回つなげてから「あああああ」を足した長さで、256文字はさらに「あ」を1つ足した長さです。</p>
+  <dl>
+    <div><dt>登録するA</dt><dd>やること「動作確認用K18 A」／ メモは空欄 ／ デザイン ／ 高 ／ 期限は空欄</dd></div>
+    <div><dt>編集後のA</dt><dd>やること「動作確認用K18 A修正」／ メモは空欄 ／ デザイン ／ 中 ／ 2099-01-10 ／ 完了にチェック</dd></div>
+    <div><dt>登録するB</dt><dd>やること「動作確認用K18 B」／ メモ「Bのメモ」／ 資格 ／ 低 ／ 2099-01-20</dd></div>
+  </dl>
+  <p>元の5件に「動作確認用K18」を含む名前がある場合は、A・Bの名前と検索語で共通して使う「動作確認用K18」を別の言葉に置き換えてください。</p>
+  <div class="actions"><button type="button" id="print-button">PDFで保存</button></div>
+  <table aria-label="確認項目">
+    <colgroup>
+      <col class="number">
+      <col class="check">
+      <col class="values">
+      <col class="expected">
+      <col class="result">
+      <col class="notes">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">番号</th>
+        <th scope="col">確かめること</th>
+        <th scope="col">入れる値</th>
+        <th scope="col">期待する結果</th>
+        <th scope="col">結果</th>
+        <th scope="col">備考/NG</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">01</th>
+        <td>一覧の5件と表示内容</td>
+        <td>http://localhost:8080/todos を開く。</td>
+        <td>やること・ジャンル・優先度・期限・状態・操作の順で5件が並び、優先度は高・中・低、状態は完了・未完了のいずれかで、各行に「編集」「削除」、表の上に名前とジャンルの絞り込み欄、「絞り込む」、期限順のリンク2本、「新規登録」が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="01の結果">
+            <label><input type="radio" name="result-01" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-01" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="01の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">02</th>
+        <td>登録画面の入力欄と初期表示</td>
+        <td>「新規登録」を押す。</td>
+        <td>やることとメモは1行の文字欄、期限は日付欄として表示され、初めは空欄のジャンルにはデザイン・マーケティング・プログラミング・資格・就職活動、優先度には高・中・低の選択肢があり、「確認する」と「一覧へ」が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="02の結果">
+            <label><input type="radio" name="result-02" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-02" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="02の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">03</th>
+        <td>登録画面の「一覧へ」</td>
+        <td>「一覧へ」を押す。</td>
+        <td>一覧に元の5件が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="03の結果">
+            <label><input type="radio" name="result-03" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-03" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="03の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">04</th>
+        <td>やることが空欄の場合</td>
+        <td>「新規登録」を押し、Aのやることだけを空欄にして「確認する」を押す。</td>
+        <td>登録画面のやること欄の下に「やることを入力してください」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="04の結果">
+            <label><input type="radio" name="result-04" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-04" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="04の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">05</th>
+        <td>やることが半角の空白だけの場合</td>
+        <td>Aのやることを半角スペース1個に置き換え、「確認する」を押す。</td>
+        <td>登録画面のやること欄の下に「やることを入力してください」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="05の結果">
+            <label><input type="radio" name="result-05" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-05" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="05の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">06</th>
+        <td>やることが全角の空白だけの場合</td>
+        <td>Aのやることを全角スペース1個に置き換え、「確認する」を押す。</td>
+        <td>登録画面のやること欄の下に「やることを入力してください」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="06の結果">
+            <label><input type="radio" name="result-06" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-06" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="06の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">07</th>
+        <td>やることが256文字の場合</td>
+        <td>Aのやることを「あ」256文字に置き換え、「確認する」を押す。</td>
+        <td>登録画面のやること欄の下に「やることは255文字以内で入力してください」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="07の結果">
+            <label><input type="radio" name="result-07" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-07" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="07の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">08</th>
+        <td>メモが256文字の場合</td>
+        <td>Aのメモを「あ」256文字に置き換え、「確認する」を押す。</td>
+        <td>登録画面のメモ欄の下に「メモは255文字以内で入力してください」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="08の結果">
+            <label><input type="radio" name="result-08" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-08" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="08の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">09</th>
+        <td>ジャンルが選ばれていない場合</td>
+        <td>Aのジャンルだけを空欄にして「確認する」を押す。</td>
+        <td>登録画面のジャンル欄の下に「ジャンルを選んでください」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="09の結果">
+            <label><input type="radio" name="result-09" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-09" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="09の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">10</th>
+        <td>優先度が選ばれていない場合</td>
+        <td>Aの優先度だけを空欄にして「確認する」を押す。</td>
+        <td>登録画面の優先度欄の下に「優先度を選んでください」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="10の結果">
+            <label><input type="radio" name="result-10" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-10" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="10の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">11</th>
+        <td>やることとメモが255文字の場合</td>
+        <td>Aのやることとメモをそれぞれ「あ」255文字に置き換え、「確認する」を押す。</td>
+        <td>登録の確認画面にやることとメモがそれぞれ255文字のまま表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="11の結果">
+            <label><input type="radio" name="result-11" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-11" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="11の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">12</th>
+        <td>登録の確認から入力に戻る操作</td>
+        <td>「書き直す」を押す。</td>
+        <td>登録画面に255文字のやることとメモ、選んだジャンルと優先度、空欄の期限が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="12の結果">
+            <label><input type="radio" name="result-12" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-12" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="12の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">13</th>
+        <td>登録の確認画面と未入力の表示</td>
+        <td>Aの値を入れ直し、「確認する」を押す。</td>
+        <td>登録の確認画面にやること・メモ・ジャンル・優先度・期限の5つが文字で並び、メモと期限に「（入力なし）」が表示され、「登録する」と「書き直す」が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="13の結果">
+            <label><input type="radio" name="result-13" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-13" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="13の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">14</th>
+        <td>Aの登録と結果の文</td>
+        <td>「登録する」を押す。</td>
+        <td>一覧のいちばん上に「登録しました」が表示され、Aが「高」「未完了」で加わって6件になる。</td>
+        <td>
+          <div class="choices" role="group" aria-label="14の結果">
+            <label><input type="radio" name="result-14" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-14" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="14の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">15</th>
+        <td>編集画面の現在値と入力欄</td>
+        <td>Aの行で「編集」を押す。</td>
+        <td>やること・メモ・ジャンル・優先度・期限にAの現在の値が入り、「完了」のチェック欄は未選択で、「確認する」と「一覧へ」が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="15の結果">
+            <label><input type="radio" name="result-15" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-15" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="15の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">16</th>
+        <td>編集画面の「一覧へ」</td>
+        <td>「一覧へ」を押す。</td>
+        <td>一覧にAを含む6件が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="16の結果">
+            <label><input type="radio" name="result-16" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-16" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="16の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">17</th>
+        <td>編集でやることが空欄の場合</td>
+        <td>Aの「編集」を押し、やることを空欄にして「確認する」を押す。</td>
+        <td>編集画面のやること欄の下に「やることを入力してください」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="17の結果">
+            <label><input type="radio" name="result-17" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-17" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="17の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">18</th>
+        <td>編集でジャンルが選ばれていない場合</td>
+        <td>Aのやることを元に戻し、ジャンルを空欄にして「確認する」を押す。</td>
+        <td>編集画面のジャンル欄の下に「ジャンルを選んでください」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="18の結果">
+            <label><input type="radio" name="result-18" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-18" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="18の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">19</th>
+        <td>編集で優先度が選ばれていない場合</td>
+        <td>ジャンルをデザインに戻し、優先度を空欄にして「確認する」を押す。</td>
+        <td>編集画面の優先度欄の下に「優先度を選んでください」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="19の結果">
+            <label><input type="radio" name="result-19" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-19" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="19の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">20</th>
+        <td>編集の確認画面</td>
+        <td>表の上に示した「編集後のA」の値を入れ、「確認する」を押す。</td>
+        <td>編集の確認画面に変更後のやること・メモ・ジャンル・優先度・期限・完了の状態が文字で並び、メモに「（入力なし）」が表示され、「保存する」と「書き直す」が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="20の結果">
+            <label><input type="radio" name="result-20" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-20" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="20の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">21</th>
+        <td>編集の確認から入力に戻る操作</td>
+        <td>「書き直す」を押す。</td>
+        <td>編集画面に編集後のAの値が入ったまま表示され、「完了」にはチェックが入っている。</td>
+        <td>
+          <div class="choices" role="group" aria-label="21の結果">
+            <label><input type="radio" name="result-21" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-21" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="21の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">22</th>
+        <td>Aの編集保存と結果の文</td>
+        <td>もう一度「確認する」を押し、「保存する」を押す。</td>
+        <td>一覧のいちばん上に「保存しました」が表示され、Aの名前と期限が更新されて「中」「完了」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="22の結果">
+            <label><input type="radio" name="result-22" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-22" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="22の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">23</th>
+        <td>Bの登録</td>
+        <td>「新規登録」を押し、Bの値を入れて「確認する」、「登録する」の順に押す。</td>
+        <td>一覧のいちばん上に「登録しました」が表示され、Bが「低」「未完了」で加わって7件になる。</td>
+        <td>
+          <div class="choices" role="group" aria-label="23の結果">
+            <label><input type="radio" name="result-23" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-23" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="23の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">24</th>
+        <td>最初に開いたときの期限順</td>
+        <td>http://localhost:8080/todos をアドレス欄に入れて開く。</td>
+        <td>期限が入っている行は期限が近い順に並び、2099年1月10日のAが1月20日のBより上に表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="24の結果">
+            <label><input type="radio" name="result-24" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-24" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="24の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">25</th>
+        <td>名前の一部で絞り込み</td>
+        <td>名前欄に「動作確認用K18」、ジャンルに「すべて」を指定し、「絞り込む」を押す。</td>
+        <td>名前に「動作確認用K18」を含むAとBの2件が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="25の結果">
+            <label><input type="radio" name="result-25" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-25" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="25の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">26</th>
+        <td>ジャンルの完全一致で絞り込み</td>
+        <td>名前欄を空にし、ジャンルで「デザイン」を選んで「絞り込む」を押す。</td>
+        <td>Aを含むデザインの行だけが表示され、資格のBは表示されない。</td>
+        <td>
+          <div class="choices" role="group" aria-label="26の結果">
+            <label><input type="radio" name="result-26" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-26" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="26の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">27</th>
+        <td>名前とジャンルを組み合わせた絞り込み</td>
+        <td>名前欄に「動作確認用K18」を入れ、ジャンル「デザイン」で「絞り込む」を押す。</td>
+        <td>名前に「動作確認用K18」を含み、ジャンルがデザインのAだけが表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="27の結果">
+            <label><input type="radio" name="result-27" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-27" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="27の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">28</th>
+        <td>期限が遠い順への切り替え</td>
+        <td>名前欄に「動作確認用K18」、ジャンルに「すべて」を指定して絞り込み、「期限が遠い順」を押す。</td>
+        <td>絞り込みに一致する2件が、期限の遠いB、近いAの順で表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="28の結果">
+            <label><input type="radio" name="result-28" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-28" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="28の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">29</th>
+        <td>絞り込みと並び順が付いたアドレスの開き直し</td>
+        <td>直前のアドレスを控え、末尾に検索語と並びの向きが付いていることを見てから、そのアドレスを開き直す。</td>
+        <td>控えたアドレスを開くと、同じ検索語に一致するB、Aの順で2件が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="29の結果">
+            <label><input type="radio" name="result-29" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-29" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="29の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">30</th>
+        <td>期限が近い順への切り替え</td>
+        <td>「期限が近い順」を押す。</td>
+        <td>絞り込みに一致する2件が、期限の近いA、遠いBの順で表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="30の結果">
+            <label><input type="radio" name="result-30" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-30" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="30の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">31</th>
+        <td>絞り込みで0件のときの文</td>
+        <td>名前欄に「動作確認用K18該当なし」、ジャンルに「すべて」を指定し、「絞り込む」を押す。</td>
+        <td>一覧に「まだ1件も登録されていません」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="31の結果">
+            <label><input type="radio" name="result-31" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-31" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="31の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">32</th>
+        <td>絞り込みを解除したときの全件表示</td>
+        <td>名前欄を空にし、ジャンルで「すべて」を選んで「絞り込む」を押す。</td>
+        <td>一覧に元の5件とA・Bの計7件が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="32の結果">
+            <label><input type="radio" name="result-32" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-32" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="32の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">33</th>
+        <td>削除確認画面の表示</td>
+        <td>Bの行で「削除」を押し、アドレス欄にあるBの番号を控える。</td>
+        <td>削除確認画面にBのやること・ジャンル・期限が文字で表示され、「消す」と「やめる」が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="33の結果">
+            <label><input type="radio" name="result-33" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-33" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="33の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">34</th>
+        <td>削除確認の「やめる」</td>
+        <td>「やめる」を押す。</td>
+        <td>一覧にBを含む7件が表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="34の結果">
+            <label><input type="radio" name="result-34" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-34" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="34の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">35</th>
+        <td>Bの削除と結果の文</td>
+        <td>Bの「削除」を押し、削除確認画面で「消す」を押す。</td>
+        <td>一覧のいちばん上に「削除しました」が表示され、Bが消えて6件になる。</td>
+        <td>
+          <div class="choices" role="group" aria-label="35の結果">
+            <label><input type="radio" name="result-35" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-35" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="35の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">36</th>
+        <td>存在しない番号で編集を開いたときの文</td>
+        <td>http://localhost:8080/todos/〈Bの番号〉/edit を開く（〈Bの番号〉を控えた数字に置き換える）。</td>
+        <td>一覧に戻り、いちばん上に「見つかりませんでした」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="36の結果">
+            <label><input type="radio" name="result-36" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-36" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="36の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">37</th>
+        <td>存在しない番号で削除確認を開いたときの文</td>
+        <td>http://localhost:8080/todos/〈Bの番号〉/delete を開く（〈Bの番号〉を控えた数字に置き換える）。</td>
+        <td>一覧に戻り、いちばん上に「見つかりませんでした」と表示される。</td>
+        <td>
+          <div class="choices" role="group" aria-label="37の結果">
+            <label><input type="radio" name="result-37" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-37" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="37の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">38</th>
+        <td>残ったAを削除して元の5件に戻す</td>
+        <td>編集後のAの行で「削除」を押し、削除確認画面で「消す」を押す。</td>
+        <td>一覧のいちばん上に「削除しました」が表示され、Aが消えて元の5件だけになる。</td>
+        <td>
+          <div class="choices" role="group" aria-label="38の結果">
+            <label><input type="radio" name="result-38" value="OK"><span>OK</span></label>
+            <label><input type="radio" name="result-38" value="NG"><span>NG</span></label>
+          </div>
+        </td>
+        <td>
+          <textarea rows="2" aria-label="38の備考/NG"></textarea>
+          <div class="print-notes"></div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <script>
+    const notes = document.querySelectorAll('textarea');
+
+    function fitNote(note) {
+      note.style.height = 'auto';
+      note.style.height = (note.scrollHeight + note.offsetHeight - note.clientHeight) + 'px';
+    }
+
+    for (const note of notes) {
+      note.addEventListener('input', () => fitNote(note));
+    }
+
+    window.addEventListener('beforeprint', () => {
+      for (const note of notes) {
+        fitNote(note);
+        // 記入欄の文章を、印刷でページをまたげる文字の段落に写す。
+        note.nextElementSibling.textContent = note.value + '\u200B';
+      }
+    });
+
+    document.getElementById('print-button').addEventListener('click', () => window.print());
+  </script>
+</body>
+</html>
