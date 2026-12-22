@@ -2,14 +2,21 @@ package com.example.todoapp.api;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import com.example.todoapp.Todo;
 import com.example.todoapp.TodoService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,7 +53,8 @@ public class TodoApiController {
     }
 
     @PostMapping(path = "/api/todos", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<TodoDto> create(@RequestBody Todo todo) {
+    public ResponseEntity<TodoDto> create(@Valid @RequestBody TodoRequest request) {
+        Todo todo = request.toTodo();
         todoService.create(todo);
         Long id = todo.getId();
         Todo saved = todoService.findById(id);
@@ -55,10 +63,11 @@ public class TodoApiController {
     }
 
     @PutMapping(path = "/api/todos/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> replace(@PathVariable("id") Long id, @RequestBody Todo todo) {
+    public ResponseEntity<?> replace(@PathVariable("id") Long id, @Valid @RequestBody TodoRequest request) {
         if (todoService.findById(id) == null) {
             return notFound(id);
         }
+        Todo todo = request.toTodo();
         todo.setId(id);
         todoService.update(todo);
         return get(id);
@@ -71,6 +80,27 @@ public class TodoApiController {
         }
         todoService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ProblemDetail> invalidInput(
+            MethodArgumentNotValidException exception, HttpServletRequest request) {
+        Map<String, FieldError> errorsByField = new TreeMap<>();
+        for (FieldError error : exception.getBindingResult().getFieldErrors()) {
+            errorsByField.merge(error.getField(), error,
+                    (first, second) -> "NotBlank".equals(second.getCode()) ? second : first);
+        }
+        List<Map<String, String>> errors = errorsByField.values().stream()
+                .map(error -> Map.of("field", error.getField(), "message", error.getDefaultMessage()))
+                .toList();
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "入力に誤りがあります");
+        problem.setType(URI.create("about:blank"));
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("errors", errors);
+        return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problem);
     }
 
     private ResponseEntity<ProblemDetail> notFound(Long id) {
