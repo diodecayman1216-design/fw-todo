@@ -3,9 +3,11 @@ package com.example.todoapp.api;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,14 +21,21 @@ public class HolidayApiController {
     }
 
     @GetMapping(path = "/api/holidays", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Map<String, String> list(
+    public ResponseEntity<Map<String, String>> list(
             @RequestParam(name = "from", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(name = "to", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-        Map<String, String> holidays = holidayClient.fetchHolidays();
+        Optional<Map<String, String>> result = holidayClient.fetchHolidays();
+        if (result.isEmpty()) {
+            return ResponseEntity.ok()
+                    .header("X-Holidays-Unavailable", "true")
+                    .body(Map.of());
+        }
+
+        Map<String, String> holidays = result.get();
         if (from == null && to == null) {
-            return holidays;
+            return ResponseEntity.ok(holidays);
         }
 
         Map<String, String> filteredHolidays = new LinkedHashMap<>();
@@ -36,6 +45,6 @@ public class HolidayApiController {
                 filteredHolidays.put(holiday.getKey(), holiday.getValue());
             }
         }
-        return filteredHolidays;
+        return ResponseEntity.ok(filteredHolidays);
     }
 }
