@@ -32,5 +32,34 @@
             </tbody>
         </table>
     </main>
+    <script>
+        async function showTodos() {
+            const table = document.querySelector('.calendar-table');
+            const { from, to } = table.dataset;
+            const cells = table.querySelectorAll('td[data-date]');
+
+            try {
+                const res = await fetch(`/api/todos?from=${from}&to=${to}`);
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                const todos = await res.json();
+
+                for (const cell of cells) {
+                    for (const todo of todos) {
+                        if (todo.dueDate === cell.dataset.date) {
+                            const title = document.createElement('div');
+                            title.textContent = todo.title;
+                            cell.append(title);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('やることを読み込めませんでした。', error);
+            }
+        }
+
+        showTodos();
+    </script>
 </body>
 </html>
