@@ -120,9 +120,24 @@ body {
 
 .calendar-nav {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 16px;
+}
+
+.calendar-nav-group {
+    display: flex;
+    gap: 8px;
+}
+
+.calendar-nav-group:last-child {
+    margin-left: auto;
+}
+
+.calendar-todo-link {
+    display: block;
+    color: inherit;
 }
 
 .calendar-table {

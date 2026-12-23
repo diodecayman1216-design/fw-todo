@@ -10,6 +10,7 @@
         <p class="flash" th:if="${message != null}" th:text="${message}"></p>
         <h1 class="page-title">一覧</h1>
         <a class="btn" th:href="@{/todos/new}">新規登録</a>
+        <a class="btn sub" th:href="@{/calendar}">カレンダーで見る</a>
         <form class="search-bar" th:action="@{/todos}" method="get">
             <div>
                 <label for="keyword">やることの名前</label>

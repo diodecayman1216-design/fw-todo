@@ -9,9 +9,15 @@
 <body>
     <main class="container">
         <h1 class="page-title" id="calendar-heading" th:text="|${displayedMonth.year}年${displayedMonth.monthValue}月|"></h1>
-        <nav class="calendar-nav" aria-label="表示する月を変更">
-            <a class="btn sub" th:href="@{/calendar(year=${previousMonth.year},month=${previousMonth.monthValue})}">前の月</a>
-            <a class="btn sub" th:href="@{/calendar(year=${nextMonth.year},month=${nextMonth.monthValue})}">次の月</a>
+        <nav class="calendar-nav" aria-label="カレンダーの操作">
+            <div class="calendar-nav-group">
+                <a class="btn sub" th:href="@{/calendar(year=${previousMonth.year},month=${previousMonth.monthValue})}">前の月</a>
+                <a class="btn sub" th:href="@{/calendar(year=${nextMonth.year},month=${nextMonth.monthValue})}">次の月</a>
+            </div>
+            <div class="calendar-nav-group">
+                <a class="btn sub" th:href="@{/todos}">表で見る</a>
+                <a class="btn" th:href="@{/todos/new}">新規登録</a>
+            </div>
         </nav>
         <table class="calendar-table" aria-labelledby="calendar-heading" th:attr="data-from=${firstDay},data-to=${lastDay}">
             <thead>
@@ -33,25 +39,41 @@
         </table>
     </main>
     <script>
-        async function showTodos() {
-            const table = document.querySelector('.calendar-table');
-            const { from, to } = table.dataset;
-            const cells = table.querySelectorAll('td[data-date]');
+        const table = document.querySelector('table[data-from]');
+        const { from, to } = table.dataset;
+        const cells = table.querySelectorAll('td[data-date]');
 
+        async function showTodos() {
             try {
                 const res = await fetch(`/api/todos?from=${from}&to=${to}`);
                 if (!res.ok) {
                     throw new Error(`HTTP ${res.status}`);
                 }
                 const todos = await res.json();
+                const now = new Date();
+                const year = String(now.getFullYear()).padStart(4, '0');
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const today = `${year}-${month}-${day}`;
 
                 for (const cell of cells) {
-                    for (const todo of todos) {
-                        if (todo.dueDate === cell.dataset.date) {
-                            const title = document.createElement('div');
-                            title.textContent = todo.title;
-                            cell.append(title);
+                    const cellTodos = todos.filter(todo => todo.dueDate === cell.dataset.date);
+
+                    for (const todo of cellTodos.slice(0, 3)) {
+                        const title = document.createElement('a');
+                        title.className = 'calendar-todo-link';
+                        title.href = `/todos/${todo.id}/edit`;
+                        title.textContent = todo.title;
+                        if (todo.dueDate < today && !todo.completed) {
+                            title.style.color = '#b00020';
                         }
+                        cell.append(title);
+                    }
+
+                    if (cellTodos.length > 3) {
+                        const remaining = document.createElement('div');
+                        remaining.textContent = `ほか ${cellTodos.length - 3}件`;
+                        cell.append(remaining);
                     }
                 }
             } catch (error) {
@@ -59,7 +81,43 @@
             }
         }
 
+        async function showHolidays() {
+            for (const cell of cells) {
+                const day = new Date(cell.dataset.date).getUTCDay();
+                if (day === 6) {
+                    cell.style.backgroundColor = '#e7f1ff';
+                } else if (day === 0) {
+                    cell.style.backgroundColor = '#ffe9ee';
+                }
+            }
+
+            try {
+                const res = await fetch(`/api/holidays?from=${from}&to=${to}`);
+                if (res.headers.has('X-Holidays-Unavailable')) {
+                    const notice = document.createElement('p');
+                    notice.textContent = '祝日を取れませんでした';
+                    table.closest('main').prepend(notice);
+                    return;
+                }
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                const holidays = await res.json();
+
+                for (const cell of cells) {
+                    const holidayName = holidays[cell.dataset.date];
+                    if (holidayName !== undefined) {
+                        cell.style.backgroundColor = '#fff1cc';
+                        cell.title = holidayName;
+                    }
+                }
+            } catch (error) {
+                console.error('祝日を読み込めませんでした。', error);
+            }
+        }
+
         showTodos();
+        showHolidays();
     </script>
 </body>
 </html>
