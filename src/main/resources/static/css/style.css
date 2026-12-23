@@ -117,3 +117,32 @@ body {
     color: #334155;
     text-decoration: underline;
 }
+
+.calendar-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.calendar-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.calendar-table th,
+.calendar-table td {
+    border: 1px solid #475569;
+    padding: 6px;
+}
+
+.calendar-table th,
+.calendar-table td:not([data-date]) {
+    background: #f1f5f9;
+}
+
+.calendar-table td {
+    height: 64px;
+    vertical-align: top;
+}
