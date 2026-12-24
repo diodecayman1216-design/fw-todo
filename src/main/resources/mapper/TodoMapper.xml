@@ -14,7 +14,7 @@
     </sql>
 
     <select id="search" resultType="com.example.todoapp.Todo">
-        SELECT id, title, detail, category, priority, due_date, completed, created_at, updated_at
+        SELECT id, title, detail, category, priority, due_date, completed, completed_at, created_at, updated_at
         FROM todos
         <where>
             <include refid="listFilters" />
@@ -45,7 +45,7 @@
     </select>
 
     <select id="findById" resultType="com.example.todoapp.Todo">
-        SELECT id, title, detail, category, priority, due_date, completed, created_at, updated_at
+        SELECT id, title, detail, category, priority, due_date, completed, completed_at, created_at, updated_at
         FROM todos
         WHERE id = #{id}
     </select>
@@ -63,6 +63,12 @@
             category = #{category},
             priority = #{priority},
             due_date = #{dueDate,jdbcType=DATE},
+            <!-- In MySQL this assignment must precede completed so it sees the stored status. -->
+            completed_at = CASE
+                WHEN #{completed,jdbcType=BOOLEAN} = FALSE THEN NULL
+                WHEN completed = FALSE AND #{completed,jdbcType=BOOLEAN} = TRUE THEN CURRENT_TIMESTAMP
+                ELSE completed_at
+            END,
             completed = #{completed}
         WHERE id = #{id}
     </update>

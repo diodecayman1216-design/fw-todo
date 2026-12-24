@@ -16,6 +16,7 @@ public record TodoDto(
         Integer priority,
         @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDate dueDate,
         Boolean completed,
+        @JsonFormat(pattern = "uuuu-MM-dd'T'HH:mm:ss") LocalDateTime completedAt,
         @JsonFormat(pattern = "uuuu-MM-dd'T'HH:mm:ss") LocalDateTime createdAt,
         @JsonFormat(pattern = "uuuu-MM-dd'T'HH:mm:ss") LocalDateTime updatedAt) {
 
@@ -28,6 +29,7 @@ public record TodoDto(
                 todo.getPriority(),
                 todo.getDueDate(),
                 todo.getCompleted(),
+                todo.getCompletedAt(),
                 todo.getCreatedAt(),
                 todo.getUpdatedAt());
     }
