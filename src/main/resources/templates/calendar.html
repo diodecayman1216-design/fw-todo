@@ -9,49 +9,89 @@
 <body>
     <header th:replace="~{fragments/theme :: header}"></header>
     <main class="container">
-        <h1 class="page-title" id="calendar-heading">
-            <span th:unless="${weekView}" th:text="|${displayedMonth.year}年${displayedMonth.monthValue}月|"></span>
-            <span th:if="${weekView}" th:text="|${firstDay.year}年${firstDay.monthValue}月${firstDay.dayOfMonth}日〜${lastDay.year}年${lastDay.monthValue}月${lastDay.dayOfMonth}日|"></span>
-        </h1>
         <nav class="calendar-nav" aria-label="カレンダーの操作">
-            <div class="calendar-nav-group">
-                <th:block th:unless="${weekView}">
-                    <a class="btn sub" th:href="@{/calendar(year=${previousMonth.year},month=${previousMonth.monthValue})}">前の月</a>
-                    <a class="btn sub" th:href="@{/calendar(year=${nextMonth.year},month=${nextMonth.monthValue})}">次の月</a>
-                </th:block>
-                <th:block th:if="${weekView}">
-                    <a class="btn sub" th:href="@{/calendar(view='week',date=${previousWeek})}">前の週</a>
-                    <a class="btn sub" th:href="@{/calendar(view='week',date=${nextWeek})}">次の週</a>
-                </th:block>
+            <div class="calendar-period">
+                <a class="pagination-button" th:with="label=${weekView ? '前の週へ' : '前の月へ'}"
+                   th:href="${weekView} ? @{/calendar(view='week',date=${previousWeek})} : @{/calendar(year=${previousMonth.year},month=${previousMonth.monthValue})}"
+                   th:title="${label}" th:aria-label="${label}">
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m15 6-6 6 6 6"/>
+                    </svg>
+                </a>
+                <h1 class="page-title" id="calendar-heading">
+                    <span th:unless="${weekView}" th:text="|${displayedMonth.year}年${displayedMonth.monthValue}月|"></span>
+                    <span class="calendar-week-range" th:if="${weekView}"
+                          th:text="|${firstDay.year}年${firstDay.monthValue}月${firstDay.dayOfMonth}日〜${lastDay.year}年${lastDay.monthValue}月${lastDay.dayOfMonth}日|"></span>
+                </h1>
+                <a class="pagination-button" th:with="label=${weekView ? '次の週へ' : '次の月へ'}"
+                   th:href="${weekView} ? @{/calendar(view='week',date=${nextWeek})} : @{/calendar(year=${nextMonth.year},month=${nextMonth.monthValue})}"
+                   th:title="${label}" th:aria-label="${label}">
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m9 6 6 6-6 6"/>
+                    </svg>
+                </a>
             </div>
-            <div class="calendar-nav-group">
-                <a th:unless="${weekView}" class="btn sub" th:href="@{/calendar(view='week',date=${referenceDate})}">週表示</a>
-                <a th:if="${weekView}" class="btn sub" th:href="@{/calendar(date=${referenceDate})}">月表示</a>
-                <a class="btn sub" th:href="@{/todos}">表で見る</a>
-                <a class="btn" th:href="@{/todos/new}">新規登録</a>
+            <div class="calendar-actions">
+                <a class="btn sub" th:href="${weekView} ? @{/calendar(date=${referenceDate})} : @{/calendar(view='week',date=${referenceDate})}">
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M7 3v4m10-4v4M3 10h18"/>
+                    </svg>
+                    <span th:text="${weekView ? '月表示' : '週表示'}"></span>
+                </a>
+                <a class="btn sub" th:href="@{/todos}">
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
+                    </svg>
+                    一覧
+                </a>
+                <a class="btn" th:href="@{/todos/new}">
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    新規登録
+                </a>
             </div>
         </nav>
-        <table class="calendar-table" aria-labelledby="calendar-heading"
-               th:attr="data-from=${firstDay},data-to=${lastDay},data-week-view=${weekView}">
-            <thead>
-                <tr>
-                    <th scope="col">日</th>
-                    <th scope="col">月</th>
-                    <th scope="col">火</th>
-                    <th scope="col">水</th>
-                    <th scope="col">木</th>
-                    <th scope="col">金</th>
-                    <th scope="col">土</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="week : ${weeks}">
-                    <td th:each="date : ${week}" th:attr="data-date=${date}" th:text="${date == null ? '' : date.dayOfMonth}"></td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="calendar-table-scroll" role="region" aria-label="カレンダーの表" tabindex="0">
+            <table class="calendar-table" aria-labelledby="calendar-heading"
+                   th:attr="data-from=${firstDay},data-to=${lastDay},data-week-view=${weekView}">
+                <thead>
+                    <tr>
+                        <th scope="col">日</th>
+                        <th scope="col">月</th>
+                        <th scope="col">火</th>
+                        <th scope="col">水</th>
+                        <th scope="col">木</th>
+                        <th scope="col">金</th>
+                        <th scope="col">土</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="week : ${weeks}">
+                        <td th:each="date : ${week}" th:attr="data-date=${date}">
+                            <th:block th:if="${date != null}">
+                                <time class="calendar-date" th:datetime="${date}" th:text="${date.dayOfMonth}"></time>
+                                <div class="calendar-weather"></div>
+                                <div class="calendar-tasks"></div>
+                            </th:block>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
         <small id="weather-credit" hidden>東京の予報は <a class="link" href="https://open-meteo.com/en/license">Open-Meteo</a> 提供（天気は日本語表記）</small>
     </main>
+    <template id="calendar-forecast">
+        <svg class="ui-icon calendar-weather-icon" viewBox="0 0 24 24" role="img">
+            <title></title>
+            <path/>
+        </svg>
+        <div class="calendar-temperatures">
+            <span class="calendar-temperature-high" title="最高気温"></span>
+            <span class="calendar-temperature-low" title="最低気温"></span>
+        </div>
+    </template>
     <script>
         const table = document.querySelector('table[data-from]');
         const { from, to } = table.dataset;
@@ -72,6 +112,7 @@
                 const today = `${year}-${month}-${day}`;
 
                 for (const cell of cells) {
+                    const taskArea = cell.querySelector('.calendar-tasks');
                     const cellTodos = todos.filter(todo => todo.dueDate === cell.dataset.date);
                     const visibleTodos = weekView ? cellTodos : cellTodos.slice(0, 3);
 
@@ -83,14 +124,14 @@
                         if (todo.dueDate < today && !todo.completed) {
                             title.classList.add('overdue');
                         }
-                        cell.append(title);
+                        taskArea.append(title);
                     }
 
                     const hiddenCount = cellTodos.length - visibleTodos.length;
                     if (hiddenCount > 0) {
                         const remaining = document.createElement('div');
                         remaining.textContent = `ほか ${hiddenCount}件`;
-                        cell.append(remaining);
+                        taskArea.append(remaining);
                     }
                 }
             } catch (error) {
@@ -133,6 +174,17 @@
             }
         }
 
+        const cloudPath = 'M7 15a4 4 0 1 1 .5-7.97A5.5 5.5 0 0 1 18 6.5a4.25 4.25 0 0 1 0 8.5Z';
+        const weatherIcons = new Map([
+            ['晴れ', ['sun', 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4m11.2-11.2L19 5']],
+            ['くもり', ['cloud', 'M7 18a4 4 0 1 1 .5-7.97A5.5 5.5 0 0 1 18 9.5a4.25 4.25 0 0 1 0 8.5Z']],
+            ['雨', ['rain', `${cloudPath}M8 18l-1 3m6-3-1 3m6-3-1 3`]],
+            ['雪', ['snow', 'M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.8 10.6l4.1-1.1-1.1-4.1m13.4 8-4.1 1.1 1.1 4.1M3.8 13.4l4.1 1.1-1.1 4.1m13.4-8-4.1-1.1 1.1-4.1']],
+            ['霧', ['fog', `${cloudPath}M4 18h16M7 21h10`]],
+            ['雷雨', ['thunder', `${cloudPath}M13 16l-3 4h4l-3 3`]],
+            ['天気不明', ['unknown', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.5 9a2.5 2.5 0 1 1 3.8 2.1c-.9.6-1.3.9-1.3 1.9m0 3h.01']]
+        ]);
+
         async function showWeather() {
             try {
                 const res = await fetch(`/api/weather?from=${from}&to=${to}`);
@@ -141,16 +193,22 @@
                 }
 
                 const weather = await res.json();
+                const template = document.getElementById('calendar-forecast');
                 for (const cell of cells) {
                     const forecast = weather[cell.dataset.date];
                     if (!forecast) {
                         continue;
                     }
 
-                    const label = document.createElement('div');
-                    label.className = 'calendar-weather';
-                    label.textContent = `${forecast.summary} ${forecast.high}℃ / ${forecast.low}℃`;
-                    cell.insertBefore(label, cell.querySelector('.calendar-todo-link'));
+                    const [kind, path] = weatherIcons.get(forecast.summary) ?? weatherIcons.get('天気不明');
+                    const content = template.content.cloneNode(true);
+                    const icon = content.querySelector('svg');
+                    icon.dataset.weather = kind;
+                    icon.querySelector('title').textContent = forecast.summary;
+                    icon.querySelector('path').setAttribute('d', path);
+                    content.querySelector('.calendar-temperature-high').textContent = `${forecast.high}℃`;
+                    content.querySelector('.calendar-temperature-low').textContent = `${forecast.low}℃`;
+                    cell.querySelector('.calendar-weather').replaceChildren(content);
                     document.getElementById('weather-credit').hidden = false;
                 }
             } catch (error) {

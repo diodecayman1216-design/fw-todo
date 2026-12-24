@@ -184,12 +184,27 @@
             </table>
         </div>
         <nav class="pagination" th:if="${totalPages > 1}" aria-label="一覧のページ">
+            <a class="pagination-button" role="link" title="前のページへ" aria-label="前のページへ"
+               th:attr="href=${page > 1} ? @{${listPath}(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted},page=${page - 1})} : ${null},
+                        aria-disabled=${page == 1 ? 'true' : null}">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m15 6-6 6 6 6"/>
+                </svg>
+            </a>
             <th:block th:each="pageNumber : ${#numbers.sequence(1, totalPages)}">
-                <strong th:if="${pageNumber == page}" aria-current="page" th:text="${pageNumber}"></strong>
-                <a th:unless="${pageNumber == page}" class="link"
+                <strong th:if="${pageNumber == page}" class="pagination-button"
+                        aria-current="page" th:text="${pageNumber}"></strong>
+                <a th:unless="${pageNumber == page}" class="pagination-button"
                    th:href="@{${listPath}(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted},page=${pageNumber})}"
                    th:text="${pageNumber}"></a>
             </th:block>
+            <a class="pagination-button" role="link" title="次のページへ" aria-label="次のページへ"
+               th:attr="href=${page < totalPages} ? @{${listPath}(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted},page=${page + 1})} : ${null},
+                        aria-disabled=${page == totalPages ? 'true' : null}">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 6 6 6-6 6"/>
+                </svg>
+            </a>
         </nav>
     </main>
     <script>
@@ -205,6 +220,57 @@
                 row.classList.add('overdue');
             }
         }
+
+        const paginationScrollKey = 'fw-todo-pagination-scroll';
+        let leavingByPagination = false;
+
+        document.querySelector('.pagination')?.addEventListener('click', (event) => {
+            const link = event.target.closest('a[href]');
+            if (!link || event.defaultPrevented || event.button !== 0
+                    || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+                return;
+            }
+
+            try {
+                sessionStorage.setItem(paginationScrollKey, JSON.stringify({
+                    from: window.location.href.split('#')[0],
+                    to: link.href,
+                    top: window.scrollY
+                }));
+                leavingByPagination = true;
+            } catch {
+                // Pagination still works when storage is unavailable.
+            }
+        });
+
+        window.addEventListener('load', () => {
+            if (leavingByPagination) {
+                return;
+            }
+
+            try {
+                const pending = sessionStorage.getItem(paginationScrollKey);
+                if (pending === null) {
+                    return;
+                }
+
+                try {
+                    const saved = JSON.parse(pending);
+                    if (saved?.to === window.location.href
+                            && (!document.referrer || saved.from === document.referrer)
+                            && performance.getEntriesByType('navigation')[0]?.type === 'navigate'
+                            && Number.isFinite(saved.top)) {
+                        const { scrollHeight, clientHeight } = document.scrollingElement;
+                        const maxTop = Math.max(0, scrollHeight - clientHeight);
+                        window.scrollTo({ top: Math.min(Math.max(0, saved.top), maxTop) });
+                    }
+                } finally {
+                    sessionStorage.removeItem(paginationScrollKey);
+                }
+            } catch {
+                // Ignore unavailable storage or invalid saved data.
+            }
+        }, { once: true });
     </script>
 </body>
 </html>
