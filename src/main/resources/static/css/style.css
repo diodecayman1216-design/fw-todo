@@ -46,6 +46,10 @@ body {
     background-color: #ffe9ee;
 }
 
+.todo-table .priority-mark {
+    color: #1d4ed8;
+}
+
 .flash {
     margin: 0 0 16px;
     border: 1px solid #cbd5e1;

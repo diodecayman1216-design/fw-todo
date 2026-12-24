@@ -49,7 +49,10 @@
                     th:attr="data-due-date=${todo.dueDate},data-completed=${todo.completed}">
                     <td th:text="${todo.title}"></td>
                     <td th:text="${todo.category}"></td>
-                    <td th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : (todo.priority == 3 ? '低' : ''))}"></td>
+                    <td>
+                        <span th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : (todo.priority == 3 ? '低' : ''))}"></span>
+                        <span class="priority-mark" th:if="${todo.priority == 1}" aria-hidden="true">★</span>
+                    </td>
                     <td th:text="${todo.dueDate}"></td>
                     <td th:text="${todo.completed ? '完了' : '未完了'}"></td>
                     <td><a class="link" th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a> <a class="link" th:href="@{/todos/{id}/delete(id=${todo.id})}">削除</a></td>
