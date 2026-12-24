@@ -60,6 +60,10 @@ public class TodoService {
         return deletedRows;
     }
 
+    public int setPinned(Long id, boolean pinned) {
+        return todoMapper.setPinned(id, pinned);
+    }
+
     public int restore(Long id) {
         int restoredRows = todoMapper.restore(id);
         if (restoredRows > 0) {

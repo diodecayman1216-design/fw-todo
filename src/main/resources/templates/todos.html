@@ -53,8 +53,12 @@
             </thead>
             <tbody>
                 <tr th:each="todo : ${todos}"
+                    th:classappend="${todo.pinned and !trashView ? 'is-pinned' : null}"
                     th:attr="data-due-date=${todo.dueDate},data-completed=${todo.completed}">
-                    <td th:text="${todo.title}"></td>
+                    <td class="todo-title">
+                        <span th:if="${todo.pinned and !trashView}" class="pin-mark" aria-hidden="true"></span>
+                        <span th:text="${todo.title}"></span>
+                    </td>
                     <td th:text="${todo.category}"></td>
                     <td>
                         <span th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : (todo.priority == 3 ? '低' : ''))}"></span>
@@ -70,6 +74,14 @@
                         <th:block th:unless="${trashView}">
                             <a class="link" th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a>
                             <a class="link" th:href="@{/todos/{id}/delete(id=${todo.id})}">削除</a>
+                            <form th:action="@{/todos/{id}/pin(id=${todo.id})}" method="post">
+                                <input type="hidden" name="keyword" th:value="${keyword}">
+                                <input type="hidden" name="category" th:value="${category}">
+                                <input type="hidden" name="order" th:value="${order}">
+                                <input type="hidden" name="showCompleted" th:value="${showCompleted}">
+                                <button class="btn sub" type="submit" name="pinned" th:value="${!todo.pinned}"
+                                        th:text="${todo.pinned ? '印を外す' : '印を付ける'}"></button>
+                            </form>
                         </th:block>
                         <form th:if="${trashView}" th:action="@{/todos/{id}/restore(id=${todo.id})}" method="post">
                             <button class="btn sub" type="submit">戻す</button>

@@ -47,6 +47,24 @@ body {
     background-color: #750c21;
 }
 
+.todo-table .is-pinned .todo-title {
+    --pin-accent: #ffad55;
+    box-shadow: inset 4px 0 var(--pin-accent);
+    font-weight: bold;
+}
+
+.todo-table .pin-mark {
+    display: inline-block;
+    width: 12px;
+    height: 14px;
+    margin-inline-end: 4px;
+    vertical-align: -2px;
+    background-color: var(--pin-accent);
+    clip-path: polygon(18% 0, 82% 0, 66% 42%, 94% 57%, 94% 68%, 57% 68%,
+            57% 89%, 50% 100%, 43% 89%, 43% 68%, 6% 68%, 6% 57%, 34% 42%);
+    transform: rotate(25deg);
+}
+
 .todo-table .priority-mark {
     color: #60a5fa;
 }

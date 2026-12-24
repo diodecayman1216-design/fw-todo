@@ -136,4 +136,24 @@ public class HomeController {
         redirectAttributes.addAttribute("trash", 1);
         return "redirect:/todos";
     }
+
+    @PostMapping("/todos/{id}/pin")
+    public String pinTodo(@PathVariable("id") Long id,
+            @RequestParam(name = "pinned") boolean pinned,
+            @RequestParam(name = "keyword", defaultValue = "") String keyword,
+            @RequestParam(name = "category", defaultValue = "") String category,
+            @RequestParam(name = "order", defaultValue = "asc") String order,
+            @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
+            RedirectAttributes redirectAttributes) {
+        String message = pinned ? "印を付けました" : "印を外しました";
+        if (todoService.setPinned(id, pinned) == 0) {
+            message = "見つかりませんでした";
+        }
+        redirectAttributes.addFlashAttribute("message", message);
+        redirectAttributes.addAttribute("keyword", keyword)
+                .addAttribute("category", category)
+                .addAttribute("order", order)
+                .addAttribute("showCompleted", showCompleted);
+        return "redirect:/todos";
+    }
 }

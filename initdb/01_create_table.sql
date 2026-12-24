@@ -8,11 +8,13 @@ CREATE TABLE todos (
     completed BOOLEAN NOT NULL DEFAULT FALSE,
     completed_at DATETIME NULL DEFAULT NULL,
     deleted_at DATETIME NULL DEFAULT NULL,
+    pinned BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     CHECK (CHAR_LENGTH(REPLACE(REPLACE(title, ' ', ''), '　', '')) > 0),
     CHECK (category IN ('デザイン', 'マーケティング', 'プログラミング', '資格', '就職活動')),
     CHECK (priority IN (1, 2, 3)),
-    CHECK (completed IN (0, 1))
+    CHECK (completed IN (0, 1)),
+    CHECK (pinned IN (0, 1))
 ) DEFAULT CHARACTER SET utf8mb4;

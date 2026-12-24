@@ -18,7 +18,7 @@
     </sql>
 
     <select id="search" resultType="com.example.todoapp.Todo">
-        SELECT id, title, detail, category, priority, due_date, completed, completed_at, created_at, updated_at
+        SELECT id, title, detail, category, priority, due_date, completed, completed_at, pinned, created_at, updated_at
         FROM todos
         <where>
             <include refid="listFilters" />
@@ -29,7 +29,11 @@
                 AND due_date &lt;= #{to}
             </if>
         </where>
-        ORDER BY due_date
+        ORDER BY
+        <if test="limit != null and !trashView">
+            pinned DESC,
+        </if>
+        due_date
         <choose>
             <when test="order == 'desc'">DESC</when>
             <otherwise>ASC</otherwise>
@@ -74,6 +78,12 @@
                 ELSE completed_at
             END,
             completed = #{completed}
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <update id="setPinned">
+        UPDATE todos
+        SET pinned = #{pinned}
         WHERE id = #{id} AND deleted_at IS NULL
     </update>
 

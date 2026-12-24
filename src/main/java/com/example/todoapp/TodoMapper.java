@@ -22,6 +22,8 @@ public interface TodoMapper {
 
     int update(Todo todo);
 
+    int setPinned(@Param("id") Long id, @Param("pinned") boolean pinned);
+
     int markDeleted(@Param("id") Long id);
 
     int restore(@Param("id") Long id);
