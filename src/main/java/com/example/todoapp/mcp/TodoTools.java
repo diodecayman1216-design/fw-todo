@@ -2,8 +2,11 @@ package com.example.todoapp.mcp;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import com.example.todoapp.Todo;
@@ -17,6 +20,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class TodoTools {
     private static final Set<String> CATEGORIES = Set.of("デザイン", "マーケティング", "プログラミング", "資格", "就職活動");
+    private static final ZoneId TOKYO = ZoneId.of("Asia/Tokyo");
 
     private final TodoService todoService;
     private final HolidayClient holidayClient;
@@ -38,6 +42,29 @@ public class TodoTools {
         return todoService.search(keyword, category, "asc", fromDate, toDate).stream()
                 .map(TodoDto::from)
                 .toList();
+    }
+
+    public record WeekSummary(int totalCount, Map<String, Long> countsByCategory, long overdueCount) {}
+
+    @McpTool(name = "summarize_week", description = "期限で期間を絞り、やることの総件数・ジャンル別件数・期限を過ぎた未完了の件数を数えて要約する")
+    public WeekSummary summarizeWeek(
+            @McpToolParam(required = false, description = "期間の開始日（yyyy-MM-dd、当日を含む。省略時は下限なし）") String from,
+            @McpToolParam(required = false, description = "期間の終了日（yyyy-MM-dd、当日を含む。省略時は上限なし）") String to) {
+        LocalDate fromDate = from == null ? null : LocalDate.parse(from);
+        LocalDate toDate = to == null ? null : LocalDate.parse(to);
+        if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+            throw new IllegalArgumentException("終了日は開始日と同じ日か、それより後の日にしてください");
+        }
+
+        List<Todo> todos = todoService.search(null, null, "asc", fromDate, toDate);
+        Map<String, Long> countsByCategory = todos.stream()
+                .collect(Collectors.groupingBy(Todo::getCategory, TreeMap::new, Collectors.counting()));
+        LocalDate today = LocalDate.now(TOKYO);
+        long overdueCount = todos.stream()
+                .filter(todo -> !Boolean.TRUE.equals(todo.getCompleted()))
+                .filter(todo -> todo.getDueDate() != null && todo.getDueDate().isBefore(today))
+                .count();
+        return new WeekSummary(todos.size(), countsByCategory, overdueCount);
     }
 
     @McpTool(name = "get_todo", description = "やることを1件返す")
