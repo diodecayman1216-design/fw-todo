@@ -11,7 +11,7 @@ Content-Type: application/json
 }
 
 ### 2. 1件取得する
-GET http://localhost:8080/api/todos/1
+GET http://localhost:8080/api/todos/2
 
 ### 3. 1件更新する
 PUT http://localhost:8080/api/todos/1
