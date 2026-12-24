@@ -13,7 +13,6 @@
     --secondary-text: color-mix(in srgb, var(--muted-text) 68%, var(--text));
     --error: #A21836;
     --overdue-row: #FCE6EB;
-    --priority: #225BB0;
     --calendar-saturday: #E7F1FF;
     --calendar-sunday: #FFE9EE;
     --calendar-holiday: #FFF1CC;
@@ -34,7 +33,6 @@
     --secondary-text: var(--muted-text);
     --error: #FDA4AF;
     --overdue-row: #750C21;
-    --priority: #60A5FA;
     --calendar-saturday: #253A58;
     --calendar-sunday: #472936;
     --calendar-holiday: #382F19;
@@ -152,17 +150,81 @@ body {
     background: var(--surface);
 }
 
+.todo-table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
 .todo-table {
+    --todo-cell-inline-padding: 8px;
+    --todo-action-size: 32px;
+    --todo-action-gap: 5px;
     width: 100%;
-    border-collapse: collapse;
+    min-width: 53em;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+}
+
+.todo-table .todo-category-column {
+    width: 10em;
+}
+
+.todo-table .todo-priority-column {
+    width: 4.5em;
+}
+
+.todo-table .todo-due-date-column {
+    width: 7em;
+}
+
+.todo-table .todo-status-column {
+    width: 9em;
+}
+
+.todo-table .todo-actions-column {
+    width: calc(3 * var(--todo-action-size) + 2 * var(--todo-action-gap) + 2 * var(--todo-cell-inline-padding));
 }
 
 .todo-table th,
 .todo-table td {
-    border: 1px solid var(--border);
-    padding: 6px 10px;
+    padding: 4px var(--todo-cell-inline-padding);
+    vertical-align: middle;
+    text-align: center;
+}
+
+.todo-table tr > :not(:last-child) {
+    border-inline-end: 1px solid var(--border);
+}
+
+.todo-table tbody td {
+    border-block-start: 1px solid var(--border);
+}
+
+.todo-table tr > :nth-child(-n + 2) {
     text-align: left;
-    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.todo-table .todo-due-date,
+.todo-table .todo-actions,
+.todo-table .todo-completed-date {
+    white-space: nowrap;
+}
+
+.todo-table .todo-status {
+    line-height: 1.4;
+}
+
+.todo-table .todo-completed-date {
+    display: block;
+    margin-block-start: 2px;
+    color: var(--muted-text);
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
 }
 
 .todo-table th {
@@ -174,25 +236,143 @@ body {
     background-color: var(--overdue-row);
 }
 
+.todo-table tr[data-completed="true"] .todo-title {
+    color: color-mix(in srgb, var(--text) 75%, var(--muted-text));
+}
+
 .todo-table .is-pinned .todo-title {
     box-shadow: inset 4px 0 var(--pin-accent);
     font-weight: bold;
 }
 
-.todo-table .pin-mark {
-    display: inline-block;
-    width: 12px;
-    height: 14px;
-    margin-inline-end: 4px;
-    vertical-align: -2px;
-    background-color: var(--pin-accent);
-    clip-path: polygon(18% 0, 82% 0, 66% 42%, 94% 57%, 94% 68%, 57% 68%,
-            57% 89%, 50% 100%, 43% 89%, 43% 68%, 6% 68%, 6% 57%, 34% 42%);
-    transform: rotate(25deg);
+.todo-action-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--todo-action-gap);
 }
 
-.todo-table .priority-mark {
-    color: var(--priority);
+.todo-action {
+    display: grid;
+    place-items: center;
+    width: var(--todo-action-size);
+    height: var(--todo-action-size);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    cursor: pointer;
+}
+
+.todo-action:hover {
+    background: var(--table-heading);
+}
+
+.todo-action-pin {
+    color: var(--secondary-text);
+}
+
+.todo-action-edit {
+    color: var(--accent);
+}
+
+.todo-action-delete {
+    color: var(--error);
+}
+
+.is-pinned .todo-action-pin {
+    color: color-mix(in srgb, var(--pin-accent) 65%, var(--text));
+    border-color: var(--pin-accent);
+    background: color-mix(in srgb, var(--pin-accent) 16%, var(--surface));
+}
+
+.is-pinned .todo-action-pin:hover {
+    background: color-mix(in srgb, var(--pin-accent) 28%, var(--surface));
+}
+
+.category-color {
+    --category-background: light-dark(#EBEDF0, #343B47);
+    --category-text: light-dark(#626D7A, #B8C1CE);
+}
+
+.category-color[data-category="デザイン"] {
+    --category-background: light-dark(#FBE6ED, #4D3041);
+    --category-text: light-dark(#9A4164, #F1ADC7);
+}
+
+.category-color[data-category="プログラミング"] {
+    --category-background: light-dark(#E5EDFC, #303D57);
+    --category-text: light-dark(#3659A2, #A9C8F1);
+}
+
+.category-color[data-category="マーケティング"] {
+    --category-background: light-dark(#F0E6FA, #453650);
+    --category-text: light-dark(#8052A5, #D9B5F3);
+}
+
+.category-color[data-category="資格"] {
+    --category-background: light-dark(#E3F2E7, #29483E);
+    --category-text: light-dark(#397B50, #9AD5AE);
+}
+
+.category-color[data-category="就職活動"] {
+    --category-background: light-dark(#FCEBD9, #51432B);
+    --category-text: light-dark(#A36930, #F4CF87);
+}
+
+.category-label,
+.todo-label {
+    max-width: 100%;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
+.category-label {
+    display: inline-block;
+    background-color: var(--category-background);
+    color: var(--category-text);
+}
+
+.todo-label {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    background-color: var(--label-background);
+    color: var(--label-text);
+}
+
+.todo-priority-label[data-priority="1"] {
+    --label-background: light-dark(#FCE7E7, #533034);
+    --label-text: light-dark(#B83C46, #F3ADAD);
+}
+
+.todo-priority-label[data-priority="2"] {
+    --label-background: light-dark(#FFF0D7, #51432B);
+    --label-text: light-dark(#966519, #F4CF87);
+}
+
+.todo-priority-label[data-priority="3"] {
+    --label-background: light-dark(#E5EDF8, #303F52);
+    --label-text: light-dark(#466B9C, #A9C8F1);
+}
+
+.todo-status-label {
+    gap: 4px;
+    --label-background: light-dark(#EBEDF0, #343B47);
+    --label-text: light-dark(#626D7A, #B8C1CE);
+}
+
+[data-completed="true"] .todo-status-label {
+    --label-background: light-dark(#E3F2E7, #29483E);
+    --label-text: light-dark(#397B50, #9AD5AE);
+}
+
+.todo-status-label .ui-icon {
+    width: 14px;
+    height: 14px;
 }
 
 .flash {

@@ -2,6 +2,7 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${trashView ? 'ごみ箱' : 'やること一覧'}">やること一覧</title>
     <th:block th:replace="~{fragments/theme :: assets}"></th:block>
 </head>
@@ -95,56 +96,93 @@
             </div>
         </form>
         <p th:if="${#lists.isEmpty(todos)}">条件に合うやることはありません</p>
-        <table class="todo-table" th:unless="${#lists.isEmpty(todos)}">
-            <thead>
-                <tr>
-                    <th scope="col">やること</th>
-                    <th scope="col">ジャンル</th>
-                    <th scope="col">優先度</th>
-                    <th scope="col">期限</th>
-                    <th scope="col">状態</th>
-                    <th scope="col">操作</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="todo : ${todos}"
-                    th:classappend="${todo.pinned and !trashView ? 'is-pinned' : null}"
-                    th:attr="data-due-date=${todo.dueDate},data-completed=${todo.completed}">
-                    <td class="todo-title">
-                        <span th:if="${todo.pinned and !trashView}" class="pin-mark" aria-hidden="true"></span>
-                        <span th:text="${todo.title}"></span>
-                    </td>
-                    <td th:text="${todo.category}"></td>
-                    <td>
-                        <span th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : (todo.priority == 3 ? '低' : ''))}"></span>
-                        <span class="priority-mark" th:if="${todo.priority == 1}" aria-hidden="true">★</span>
-                    </td>
-                    <td th:text="${todo.dueDate}"></td>
-                    <td>
-                        <span th:text="${todo.completed ? '完了' : '未完了'}"></span>
-                        <span th:if="${todo.completed and todo.completedAt != null}"
-                              th:text="|（${#temporals.format(todo.completedAt, 'yyyy-MM-dd')}）|"></span>
-                    </td>
-                    <td>
-                        <th:block th:unless="${trashView}">
-                            <a class="link" th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a>
-                            <a class="link" th:href="@{/todos/{id}/delete(id=${todo.id})}">削除</a>
-                            <form th:action="@{/todos/{id}/pin(id=${todo.id})}" method="post">
-                                <input type="hidden" name="keyword" th:value="${keyword}">
-                                <input type="hidden" name="category" th:value="${category}">
-                                <input type="hidden" name="order" th:value="${order}">
-                                <input type="hidden" name="showCompleted" th:value="${showCompleted}">
-                                <button class="btn sub" type="submit" name="pinned" th:value="${!todo.pinned}"
-                                        th:text="${todo.pinned ? '印を外す' : '印を付ける'}"></button>
+        <div class="todo-table-scroll" th:unless="${#lists.isEmpty(todos)}"
+             role="region" aria-label="やることの表" tabindex="0">
+            <table class="todo-table">
+                <colgroup>
+                    <col>
+                    <col class="todo-category-column">
+                    <col class="todo-priority-column">
+                    <col class="todo-due-date-column">
+                    <col class="todo-status-column">
+                    <col class="todo-actions-column">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th scope="col">やること</th>
+                        <th scope="col">ジャンル</th>
+                        <th scope="col">優先度</th>
+                        <th scope="col">期限</th>
+                        <th scope="col">状態</th>
+                        <th scope="col">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="todo : ${todos}"
+                        th:classappend="${todo.pinned and !trashView ? 'is-pinned' : null}"
+                        th:attr="data-due-date=${todo.dueDate},data-completed=${todo.completed}">
+                        <td class="todo-title">
+                            <span th:text="${todo.title}"></span>
+                        </td>
+                        <td>
+                            <span class="category-label category-color" th:unless="${#strings.isEmpty(todo.category)}"
+                                  th:attr="data-category=${todo.category}" th:text="${todo.category}"></span>
+                        </td>
+                        <td th:with="priorityLabel=${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : (todo.priority == 3 ? '低' : ''))}">
+                            <span class="todo-label todo-priority-label" th:unless="${#strings.isEmpty(priorityLabel)}"
+                                  th:attr="data-priority=${todo.priority}">
+                                <span th:if="${todo.priority == 1}" aria-hidden="true">★</span>
+                                <span th:text="${priorityLabel}"></span>
+                            </span>
+                        </td>
+                        <td class="todo-due-date" th:text="${todo.dueDate}"></td>
+                        <td class="todo-status">
+                            <span class="todo-label todo-status-label">
+                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path th:if="${todo.completed}" d="m8 12 2.5 2.5L16 9"/>
+                                </svg>
+                                <span th:text="${todo.completed ? '完了' : '未完了'}"></span>
+                            </span>
+                            <span class="todo-completed-date" th:if="${todo.completed and todo.completedAt != null}"
+                                  th:text="|（${#temporals.format(todo.completedAt, 'yyyy-MM-dd')}）|"></span>
+                        </td>
+                        <td class="todo-actions">
+                            <div class="todo-action-buttons" th:unless="${trashView}"
+                                 th:with="pinLabel=${todo.pinned ? 'ピン留め解除' : 'ピン留め'}">
+                                <form th:action="@{/todos/{id}/pin(id=${todo.id})}" method="post">
+                                    <input type="hidden" name="keyword" th:value="${keyword}">
+                                    <input type="hidden" name="category" th:value="${category}">
+                                    <input type="hidden" name="order" th:value="${order}">
+                                    <input type="hidden" name="showCompleted" th:value="${showCompleted}">
+                                    <button class="todo-action todo-action-pin" type="submit" name="pinned"
+                                            th:value="${!todo.pinned}" th:title="${pinLabel}" th:aria-label="${pinLabel}">
+                                        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M8 3h8m-7 0v6l-4 4v2h14v-2l-4-4V3m-3 12v6"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                                <a class="todo-action todo-action-edit" th:href="@{/todos/{id}/edit(id=${todo.id})}"
+                                   title="編集" aria-label="編集">
+                                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="m14 6 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/>
+                                    </svg>
+                                </a>
+                                <a class="todo-action todo-action-delete" th:href="@{/todos/{id}/delete(id=${todo.id})}"
+                                   title="削除" aria-label="削除">
+                                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M3 6h18m-16 0 1 14h12l1-14M9 6V3h6v3m-5 4v6m4-6v6"/>
+                                    </svg>
+                                </a>
+                            </div>
+                            <form th:if="${trashView}" th:action="@{/todos/{id}/restore(id=${todo.id})}" method="post">
+                                <button class="btn sub" type="submit">戻す</button>
                             </form>
-                        </th:block>
-                        <form th:if="${trashView}" th:action="@{/todos/{id}/restore(id=${todo.id})}" method="post">
-                            <button class="btn sub" type="submit">戻す</button>
-                        </form>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
         <nav class="pagination" th:if="${totalPages > 1}" aria-label="一覧のページ">
             <th:block th:each="pageNumber : ${#numbers.sequence(1, totalPages)}">
                 <strong th:if="${pageNumber == page}" aria-current="page" th:text="${pageNumber}"></strong>
