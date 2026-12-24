@@ -63,6 +63,14 @@
                 </tr>
             </tbody>
         </table>
+        <nav class="pagination" th:if="${totalPages > 1}" aria-label="一覧のページ">
+            <th:block th:each="pageNumber : ${#numbers.sequence(1, totalPages)}">
+                <strong th:if="${pageNumber == page}" aria-current="page" th:text="${pageNumber}"></strong>
+                <a th:unless="${pageNumber == page}" class="link"
+                   th:href="@{/todos(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted},page=${pageNumber})}"
+                   th:text="${pageNumber}"></a>
+            </th:block>
+        </nav>
     </main>
     <script>
         const now = new Date();

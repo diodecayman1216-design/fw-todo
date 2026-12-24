@@ -29,9 +29,13 @@ public class HomeController {
     public String todos(@RequestParam(name = "keyword", defaultValue = "") String keyword,
             @RequestParam(name = "category", defaultValue = "") String category,
             @RequestParam(name = "order", defaultValue = "asc") String order,
-            @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted, Model model) {
+            @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
+            @RequestParam(name = "page", defaultValue = "1") int page, Model model) {
         String sortOrder = "desc".equals(order) ? "desc" : "asc";
-        model.addAttribute("todos", todoService.search(keyword, category, sortOrder, showCompleted));
+        TodoService.TodoPage todoPage = todoService.searchPage(keyword, category, sortOrder, showCompleted, page);
+        model.addAttribute("todos", todoPage.todos());
+        model.addAttribute("page", todoPage.page());
+        model.addAttribute("totalPages", todoPage.totalPages());
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
         model.addAttribute("order", sortOrder);

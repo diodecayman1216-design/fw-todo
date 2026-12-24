@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.todoapp.TodoMapper">
+    <sql id="listFilters">
+        <if test="keyword != null and keyword != ''">
+            title LIKE CONCAT('%', REPLACE(REPLACE(REPLACE(#{keyword}, '!', '!!'), '%', '!%'), '_', '!_'), '%') ESCAPE '!'
+        </if>
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        <if test="!showCompleted">
+            AND completed = FALSE
+        </if>
+    </sql>
+
     <select id="search" resultType="com.example.todoapp.Todo">
         SELECT id, title, detail, category, priority, due_date, completed, created_at, updated_at
         FROM todos
         <where>
-            <if test="keyword != null and keyword != ''">
-                title LIKE CONCAT('%', REPLACE(REPLACE(REPLACE(#{keyword}, '!', '!!'), '%', '!%'), '_', '!_'), '%') ESCAPE '!'
-            </if>
-            <if test="category != null and category != ''">
-                AND category = #{category}
-            </if>
-            <if test="!showCompleted">
-                AND completed = FALSE
-            </if>
+            <include refid="listFilters" />
             <if test="from != null">
                 AND due_date &gt;= #{from}
             </if>
@@ -26,6 +30,18 @@
             <when test="order == 'desc'">DESC</when>
             <otherwise>ASC</otherwise>
         </choose>
+        <if test="limit != null">
+            , id ASC
+            LIMIT #{limit} OFFSET #{offset}
+        </if>
+    </select>
+
+    <select id="countMatching" resultType="int">
+        SELECT COUNT(*)
+        FROM todos
+        <where>
+            <include refid="listFilters" />
+        </where>
     </select>
 
     <select id="findById" resultType="com.example.todoapp.Todo">

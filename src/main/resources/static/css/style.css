@@ -133,6 +133,13 @@ body {
     text-decoration: underline;
 }
 
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 16px;
+}
+
 .calendar-nav {
     display: flex;
     flex-wrap: wrap;

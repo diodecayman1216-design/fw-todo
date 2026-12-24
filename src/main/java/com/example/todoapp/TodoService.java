@@ -5,22 +5,33 @@ import java.util.List;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
 public class TodoService {
+    private static final int PAGE_SIZE = 10;
+
     private final TodoMapper todoMapper;
 
     public TodoService(TodoMapper todoMapper) {
         this.todoMapper = todoMapper;
     }
 
-    public List<Todo> search(String keyword, String category, String order, boolean showCompleted) {
-        return todoMapper.search(keyword, category, order, null, null, showCompleted);
+    public record TodoPage(List<Todo> todos, int page, int totalPages) {}
+
+    @Transactional(readOnly = true)
+    public TodoPage searchPage(String keyword, String category, String order, boolean showCompleted, int requestedPage) {
+        int matchingCount = todoMapper.countMatching(keyword, category, showCompleted);
+        int totalPages = Math.max(1, Math.ceilDiv(matchingCount, PAGE_SIZE));
+        int page = Math.clamp(requestedPage, 1, totalPages);
+        int offset = (page - 1) * PAGE_SIZE;
+        List<Todo> todos = todoMapper.search(keyword, category, order, null, null, showCompleted, PAGE_SIZE, offset);
+        return new TodoPage(todos, page, totalPages);
     }
 
     public List<Todo> search(String keyword, String category, String order, LocalDate from, LocalDate to) {
-        return todoMapper.search(keyword, category, order, from, to, true);
+        return todoMapper.search(keyword, category, order, from, to, true, null, null);
     }
 
     public Todo findById(Long id) {
