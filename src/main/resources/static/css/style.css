@@ -42,6 +42,10 @@ body {
     font-weight: bold;
 }
 
+.todo-table tbody tr.overdue {
+    background-color: #ffe9ee;
+}
+
 .flash {
     margin: 0 0 16px;
     border: 1px solid #cbd5e1;

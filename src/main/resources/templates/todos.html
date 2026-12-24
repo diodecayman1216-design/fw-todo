@@ -45,7 +45,8 @@
                 </tr>
             </thead>
             <tbody>
-                <tr th:each="todo : ${todos}">
+                <tr th:each="todo : ${todos}"
+                    th:attr="data-due-date=${todo.dueDate},data-completed=${todo.completed}">
                     <td th:text="${todo.title}"></td>
                     <td th:text="${todo.category}"></td>
                     <td th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : (todo.priority == 3 ? '低' : ''))}"></td>
@@ -56,5 +57,19 @@
             </tbody>
         </table>
     </main>
+    <script>
+        const now = new Date();
+        const year = String(now.getFullYear()).padStart(4, '0');
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const today = `${year}-${month}-${day}`;
+
+        for (const row of document.querySelectorAll('.todo-table tbody tr[data-due-date]')) {
+            const { dueDate, completed } = row.dataset;
+            if (dueDate && dueDate < today && completed !== 'true') {
+                row.classList.add('overdue');
+            }
+        }
+    </script>
 </body>
 </html>
