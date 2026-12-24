@@ -180,6 +180,13 @@ body {
     color: inherit;
 }
 
+.calendar-weather {
+    margin-block: 2px 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
 /* Remap colors set directly by the calendar script. */
 .calendar-todo-link[style*="color:"] {
     color: #fda4af !important;

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>カレンダー</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=2)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
 </head>
 <body>
     <main class="container">
@@ -37,6 +37,7 @@
                 </tr>
             </tbody>
         </table>
+        <small id="weather-credit" hidden>東京の予報は <a class="link" href="https://open-meteo.com/en/license">Open-Meteo</a> 提供（天気は日本語表記）</small>
     </main>
     <script>
         const table = document.querySelector('table[data-from]');
@@ -116,8 +117,34 @@
             }
         }
 
+        async function showWeather() {
+            try {
+                const res = await fetch(`/api/weather?from=${from}&to=${to}`);
+                if (!res.ok || res.headers.has('X-Weather-Unavailable')) {
+                    return;
+                }
+
+                const weather = await res.json();
+                for (const cell of cells) {
+                    const forecast = weather[cell.dataset.date];
+                    if (!forecast) {
+                        continue;
+                    }
+
+                    const label = document.createElement('div');
+                    label.className = 'calendar-weather';
+                    label.textContent = `${forecast.summary} ${forecast.high}℃ / ${forecast.low}℃`;
+                    cell.insertBefore(label, cell.querySelector('.calendar-todo-link'));
+                    document.getElementById('weather-credit').hidden = false;
+                }
+            } catch (error) {
+                console.error('天気を読み込めませんでした。', error);
+            }
+        }
+
         showTodos();
         showHolidays();
+        showWeather();
     </script>
 </body>
 </html>
