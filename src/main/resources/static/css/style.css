@@ -161,6 +161,7 @@ body {
 .calendar-nav {
     display: flex;
     flex-wrap: wrap;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 16px;
@@ -168,6 +169,7 @@ body {
 
 .calendar-nav-group {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
