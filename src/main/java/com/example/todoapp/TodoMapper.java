@@ -10,8 +10,8 @@ import org.apache.ibatis.annotations.Param;
 public interface TodoMapper {
     List<Todo> search(@Param("keyword") String keyword, @Param("category") String category,
             @Param("order") String order, @Param("from") LocalDate from, @Param("to") LocalDate to,
-            @Param("showCompleted") boolean showCompleted, @Param("trashView") boolean trashView, @Param("limit") Integer limit,
-            @Param("offset") Integer offset);
+            @Param("showCompleted") boolean showCompleted, @Param("trashView") boolean trashView,
+            @Param("listOrder") boolean listOrder, @Param("limit") Integer limit, @Param("offset") Integer offset);
 
     int countMatching(@Param("keyword") String keyword, @Param("category") String category,
             @Param("showCompleted") boolean showCompleted, @Param("trashView") boolean trashView);

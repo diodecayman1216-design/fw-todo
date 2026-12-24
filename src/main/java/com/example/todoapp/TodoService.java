@@ -27,12 +27,21 @@ public class TodoService {
         int totalPages = Math.max(1, Math.ceilDiv(matchingCount, PAGE_SIZE));
         int page = Math.clamp(requestedPage, 1, totalPages);
         int offset = (page - 1) * PAGE_SIZE;
-        List<Todo> todos = todoMapper.search(keyword, category, order, null, null, showCompleted, trashView, PAGE_SIZE, offset);
+        List<Todo> todos = searchList(keyword, category, order, showCompleted, trashView, PAGE_SIZE, offset);
         return new TodoPage(todos, page, totalPages);
     }
 
+    public List<Todo> searchForExport(String keyword, String category, String order, boolean showCompleted, boolean trashView) {
+        return searchList(keyword, category, order, showCompleted, trashView, null, null);
+    }
+
+    private List<Todo> searchList(String keyword, String category, String order, boolean showCompleted,
+            boolean trashView, Integer limit, Integer offset) {
+        return todoMapper.search(keyword, category, order, null, null, showCompleted, trashView, true, limit, offset);
+    }
+
     public List<Todo> search(String keyword, String category, String order, LocalDate from, LocalDate to) {
-        return todoMapper.search(keyword, category, order, from, to, true, false, null, null);
+        return todoMapper.search(keyword, category, order, from, to, true, false, false, null, null);
     }
 
     public Todo findById(Long id) {

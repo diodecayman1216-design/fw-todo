@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <main class="container" th:with="listPath=${trashView ? '/todos?trash=1' : '/todos'}">
+    <main class="container" th:with="listPath=${trashView ? '/todos?trash=1' : '/todos'}, csvPath=${trashView ? '/api/todos.csv?trash=1' : '/api/todos.csv'}">
         <p class="flash" th:if="${message != null}" th:text="${message}"></p>
         <h1 class="page-title" th:text="${trashView ? 'ごみ箱' : '一覧'}">一覧</h1>
         <a th:unless="${trashView}" class="btn" th:href="@{/todos/new}">新規登録</a>
@@ -38,6 +38,7 @@
             <button type="submit" class="btn">絞り込む</button>
             <a class="link" th:href="@{${listPath}(keyword=${keyword},category=${category},order='asc',showCompleted=${showCompleted})}">期限が近い順</a>
             <a class="link" th:href="@{${listPath}(keyword=${keyword},category=${category},order='desc',showCompleted=${showCompleted})}">期限が遠い順</a>
+            <a class="link" th:href="@{${csvPath}(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted})}">CSVをダウンロード</a>
         </form>
         <p th:if="${#lists.isEmpty(todos)}">条件に合うやることはありません</p>
         <table class="todo-table" th:unless="${#lists.isEmpty(todos)}">
