@@ -2,13 +2,17 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.todoapp.TodoMapper">
     <sql id="listFilters">
+        <choose>
+            <when test="trashView">deleted_at IS NOT NULL</when>
+            <otherwise>deleted_at IS NULL</otherwise>
+        </choose>
         <if test="keyword != null and keyword != ''">
-            title LIKE CONCAT('%', REPLACE(REPLACE(REPLACE(#{keyword}, '!', '!!'), '%', '!%'), '_', '!_'), '%') ESCAPE '!'
+            AND title LIKE CONCAT('%', REPLACE(REPLACE(REPLACE(#{keyword}, '!', '!!'), '%', '!%'), '_', '!_'), '%') ESCAPE '!'
         </if>
         <if test="category != null and category != ''">
             AND category = #{category}
         </if>
-        <if test="!showCompleted">
+        <if test="!trashView and !showCompleted">
             AND completed = FALSE
         </if>
     </sql>
@@ -47,7 +51,7 @@
     <select id="findById" resultType="com.example.todoapp.Todo">
         SELECT id, title, detail, category, priority, due_date, completed, completed_at, created_at, updated_at
         FROM todos
-        WHERE id = #{id}
+        WHERE id = #{id} AND deleted_at IS NULL
     </select>
 
     <insert id="insert" parameterType="com.example.todoapp.Todo" useGeneratedKeys="true" keyProperty="id">
@@ -70,11 +74,18 @@
                 ELSE completed_at
             END,
             completed = #{completed}
-        WHERE id = #{id}
+        WHERE id = #{id} AND deleted_at IS NULL
     </update>
 
-    <delete id="deleteById">
-        DELETE FROM todos
-        WHERE id = #{id}
-    </delete>
+    <update id="markDeleted">
+        UPDATE todos
+        SET deleted_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND deleted_at IS NULL
+    </update>
+
+    <update id="restore">
+        UPDATE todos
+        SET deleted_at = NULL
+        WHERE id = #{id} AND deleted_at IS NOT NULL
+    </update>
 </mapper>

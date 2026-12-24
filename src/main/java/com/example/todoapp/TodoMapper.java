@@ -10,11 +10,11 @@ import org.apache.ibatis.annotations.Param;
 public interface TodoMapper {
     List<Todo> search(@Param("keyword") String keyword, @Param("category") String category,
             @Param("order") String order, @Param("from") LocalDate from, @Param("to") LocalDate to,
-            @Param("showCompleted") boolean showCompleted, @Param("limit") Integer limit,
+            @Param("showCompleted") boolean showCompleted, @Param("trashView") boolean trashView, @Param("limit") Integer limit,
             @Param("offset") Integer offset);
 
     int countMatching(@Param("keyword") String keyword, @Param("category") String category,
-            @Param("showCompleted") boolean showCompleted);
+            @Param("showCompleted") boolean showCompleted, @Param("trashView") boolean trashView);
 
     Todo findById(@Param("id") Long id);
 
@@ -22,5 +22,7 @@ public interface TodoMapper {
 
     int update(Todo todo);
 
-    int deleteById(@Param("id") Long id);
+    int markDeleted(@Param("id") Long id);
+
+    int restore(@Param("id") Long id);
 }

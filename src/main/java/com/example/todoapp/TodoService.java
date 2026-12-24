@@ -21,17 +21,18 @@ public class TodoService {
     public record TodoPage(List<Todo> todos, int page, int totalPages) {}
 
     @Transactional(readOnly = true)
-    public TodoPage searchPage(String keyword, String category, String order, boolean showCompleted, int requestedPage) {
-        int matchingCount = todoMapper.countMatching(keyword, category, showCompleted);
+    public TodoPage searchPage(String keyword, String category, String order, boolean showCompleted,
+            boolean trashView, int requestedPage) {
+        int matchingCount = todoMapper.countMatching(keyword, category, showCompleted, trashView);
         int totalPages = Math.max(1, Math.ceilDiv(matchingCount, PAGE_SIZE));
         int page = Math.clamp(requestedPage, 1, totalPages);
         int offset = (page - 1) * PAGE_SIZE;
-        List<Todo> todos = todoMapper.search(keyword, category, order, null, null, showCompleted, PAGE_SIZE, offset);
+        List<Todo> todos = todoMapper.search(keyword, category, order, null, null, showCompleted, trashView, PAGE_SIZE, offset);
         return new TodoPage(todos, page, totalPages);
     }
 
     public List<Todo> search(String keyword, String category, String order, LocalDate from, LocalDate to) {
-        return todoMapper.search(keyword, category, order, from, to, true, null, null);
+        return todoMapper.search(keyword, category, order, from, to, true, false, null, null);
     }
 
     public Todo findById(Long id) {
@@ -52,10 +53,18 @@ public class TodoService {
     }
 
     public int delete(Long id) {
-        int deletedRows = todoMapper.deleteById(id);
+        int deletedRows = todoMapper.markDeleted(id);
         if (deletedRows > 0) {
             log.info("削除 id={}", id);
         }
         return deletedRows;
+    }
+
+    public int restore(Long id) {
+        int restoredRows = todoMapper.restore(id);
+        if (restoredRows > 0) {
+            log.info("復元 id={}", id);
+        }
+        return restoredRows;
     }
 }

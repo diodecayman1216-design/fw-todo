@@ -30,9 +30,11 @@ public class HomeController {
             @RequestParam(name = "category", defaultValue = "") String category,
             @RequestParam(name = "order", defaultValue = "asc") String order,
             @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
-            @RequestParam(name = "page", defaultValue = "1") int page, Model model) {
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "trash", defaultValue = "") String trash, Model model) {
         String sortOrder = "desc".equals(order) ? "desc" : "asc";
-        TodoService.TodoPage todoPage = todoService.searchPage(keyword, category, sortOrder, showCompleted, page);
+        boolean trashView = "1".equals(trash);
+        TodoService.TodoPage todoPage = todoService.searchPage(keyword, category, sortOrder, showCompleted, trashView, page);
         model.addAttribute("todos", todoPage.todos());
         model.addAttribute("page", todoPage.page());
         model.addAttribute("totalPages", todoPage.totalPages());
@@ -40,6 +42,7 @@ public class HomeController {
         model.addAttribute("category", category);
         model.addAttribute("order", sortOrder);
         model.addAttribute("showCompleted", showCompleted);
+        model.addAttribute("trashView", trashView);
         return "todos";
     }
 
@@ -123,6 +126,14 @@ public class HomeController {
         int deletedRows = todoService.delete(id);
         String message = deletedRows == 0 ? "見つかりませんでした" : "削除しました";
         redirectAttributes.addFlashAttribute("message", message);
+        return "redirect:/todos";
+    }
+
+    @PostMapping("/todos/{id}/restore")
+    public String restoreTodo(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        int restoredRows = todoService.restore(id);
+        redirectAttributes.addFlashAttribute("message", restoredRows == 0 ? "見つかりませんでした" : "一覧に戻しました");
+        redirectAttributes.addAttribute("trash", 1);
         return "redirect:/todos";
     }
 }

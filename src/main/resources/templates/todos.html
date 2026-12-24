@@ -2,16 +2,19 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>一覧</title>
+    <title th:text="${trashView ? 'ごみ箱' : '一覧'}">一覧</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <main class="container">
+    <main class="container" th:with="listPath=${trashView ? '/todos?trash=1' : '/todos'}">
         <p class="flash" th:if="${message != null}" th:text="${message}"></p>
-        <h1 class="page-title">一覧</h1>
-        <a class="btn" th:href="@{/todos/new}">新規登録</a>
-        <a class="btn sub" th:href="@{/calendar}">カレンダーで見る</a>
+        <h1 class="page-title" th:text="${trashView ? 'ごみ箱' : '一覧'}">一覧</h1>
+        <a th:unless="${trashView}" class="btn" th:href="@{/todos/new}">新規登録</a>
+        <a th:unless="${trashView}" class="btn sub" th:href="@{/calendar}">カレンダーで見る</a>
+        <a th:unless="${trashView}" class="btn sub" th:href="@{/todos(trash=1)}">ごみ箱</a>
+        <a th:if="${trashView}" class="btn sub" th:href="@{/todos}">一覧に戻る</a>
         <form class="search-bar" th:action="@{/todos}" method="get">
+            <input th:if="${trashView}" type="hidden" name="trash" value="1">
             <div>
                 <label for="keyword">やることの名前</label>
                 <input type="text" id="keyword" name="keyword" th:value="${keyword}">
@@ -28,13 +31,13 @@
                 </select>
             </div>
             <input type="hidden" name="order" th:value="${order}">
-            <label for="showCompleted">
+            <label th:unless="${trashView}" for="showCompleted">
                 <input type="checkbox" id="showCompleted" name="showCompleted" value="true" th:checked="${showCompleted}">
                 完了したものも表示する
             </label>
             <button type="submit" class="btn">絞り込む</button>
-            <a class="link" th:href="@{/todos(keyword=${keyword},category=${category},order='asc',showCompleted=${showCompleted})}">期限が近い順</a>
-            <a class="link" th:href="@{/todos(keyword=${keyword},category=${category},order='desc',showCompleted=${showCompleted})}">期限が遠い順</a>
+            <a class="link" th:href="@{${listPath}(keyword=${keyword},category=${category},order='asc',showCompleted=${showCompleted})}">期限が近い順</a>
+            <a class="link" th:href="@{${listPath}(keyword=${keyword},category=${category},order='desc',showCompleted=${showCompleted})}">期限が遠い順</a>
         </form>
         <p th:if="${#lists.isEmpty(todos)}">条件に合うやることはありません</p>
         <table class="todo-table" th:unless="${#lists.isEmpty(todos)}">
@@ -63,7 +66,15 @@
                         <span th:if="${todo.completed and todo.completedAt != null}"
                               th:text="|（${#temporals.format(todo.completedAt, 'yyyy-MM-dd')}）|"></span>
                     </td>
-                    <td><a class="link" th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a> <a class="link" th:href="@{/todos/{id}/delete(id=${todo.id})}">削除</a></td>
+                    <td>
+                        <th:block th:unless="${trashView}">
+                            <a class="link" th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a>
+                            <a class="link" th:href="@{/todos/{id}/delete(id=${todo.id})}">削除</a>
+                        </th:block>
+                        <form th:if="${trashView}" th:action="@{/todos/{id}/restore(id=${todo.id})}" method="post">
+                            <button class="btn sub" type="submit">戻す</button>
+                        </form>
+                    </td>
                 </tr>
             </tbody>
         </table>
@@ -71,7 +82,7 @@
             <th:block th:each="pageNumber : ${#numbers.sequence(1, totalPages)}">
                 <strong th:if="${pageNumber == page}" aria-current="page" th:text="${pageNumber}"></strong>
                 <a th:unless="${pageNumber == page}" class="link"
-                   th:href="@{/todos(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted},page=${pageNumber})}"
+                   th:href="@{${listPath}(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted},page=${pageNumber})}"
                    th:text="${pageNumber}"></a>
             </th:block>
         </nav>

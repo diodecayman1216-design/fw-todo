@@ -81,10 +81,9 @@ public class TodoApiController {
 
     @DeleteMapping("/api/todos/{id}")
     public ResponseEntity<?> delete(@PathVariable("id") Long id) {
-        if (todoService.findById(id) == null) {
+        if (todoService.delete(id) == 0) {
             return notFound(id);
         }
-        todoService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
