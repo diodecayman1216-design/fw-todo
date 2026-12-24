@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>カレンダー</title>
-    <link rel="stylesheet" th:href="@{/css/style.css(v=4)}">
+    <th:block th:replace="~{fragments/theme :: assets}"></th:block>
 </head>
 <body>
+    <header th:replace="~{fragments/theme :: header}"></header>
     <main class="container">
         <h1 class="page-title" id="calendar-heading">
             <span th:unless="${weekView}" th:text="|${displayedMonth.year}年${displayedMonth.monthValue}月|"></span>
@@ -80,7 +81,7 @@
                         title.href = `/todos/${todo.id}/edit`;
                         title.textContent = todo.title;
                         if (todo.dueDate < today && !todo.completed) {
-                            title.style.color = '#b00020';
+                            title.classList.add('overdue');
                         }
                         cell.append(title);
                     }
@@ -101,9 +102,9 @@
             for (const cell of cells) {
                 const day = new Date(cell.dataset.date).getUTCDay();
                 if (day === 6) {
-                    cell.style.backgroundColor = '#e7f1ff';
+                    cell.classList.add('calendar-saturday');
                 } else if (day === 0) {
-                    cell.style.backgroundColor = '#ffe9ee';
+                    cell.classList.add('calendar-sunday');
                 }
             }
 
@@ -123,7 +124,7 @@
                 for (const cell of cells) {
                     const holidayName = holidays[cell.dataset.date];
                     if (holidayName !== undefined) {
-                        cell.style.backgroundColor = '#fff1cc';
+                        cell.classList.add('calendar-holiday');
                         cell.title = holidayName;
                     }
                 }

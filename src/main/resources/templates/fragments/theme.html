@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:fragment="assets">
+        <script>
+            (() => {
+                const storageKey = 'fw-todo-theme';
+                const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+                let preference = null;
+                let buttons = [];
+
+                function readPreference() {
+                    try {
+                        const saved = localStorage.getItem(storageKey);
+                        preference = saved === 'light' || saved === 'dark' ? saved : null;
+                    } catch {
+                        // Use the system theme or the selection made on this page.
+                    }
+                }
+
+                function applyTheme() {
+                    const theme = preference ?? (systemTheme.matches ? 'dark' : 'light');
+                    document.documentElement.dataset.theme = theme;
+                    for (const button of buttons) {
+                        button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+                    }
+                }
+
+                function syncTheme() {
+                    readPreference();
+                    applyTheme();
+                }
+
+                // Set the theme before loading the stylesheet and painting the page.
+                syncTheme();
+                systemTheme.addEventListener('change', applyTheme);
+                window.addEventListener('storage', event => {
+                    if (event.key === storageKey || event.key === null) {
+                        syncTheme();
+                    }
+                });
+                window.addEventListener('pageshow', event => {
+                    if (event.persisted) {
+                        syncTheme();
+                    }
+                });
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    buttons = document.querySelectorAll('.theme-switch button');
+                    for (const button of buttons) {
+                        button.addEventListener('click', () => {
+                            preference = button.dataset.themeChoice;
+                            try {
+                                localStorage.setItem(storageKey, preference);
+                            } catch {
+                                // Keep the selection on this page if storage is unavailable.
+                            }
+                            applyTheme();
+                        });
+                    }
+                    applyTheme();
+                });
+            })();
+        </script>
+        <link rel="stylesheet" th:href="@{/css/style.css(v=8)}">
+    </th:block>
+</head>
+<body>
+    <header th:fragment="header" class="container app-header">
+        <div class="app-header-content">
+            <span class="app-brand">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
+                </svg>
+                Todo List
+            </span>
+            <div class="theme-switch" role="group" aria-label="表示テーマ">
+                <button type="button" data-theme-choice="light" aria-label="ライトモード" aria-pressed="false">
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+                    </svg>
+                </button>
+                <button type="button" data-theme-choice="dark" aria-label="ダークモード" aria-pressed="false">
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+</body>
+</html>

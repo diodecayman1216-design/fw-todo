@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>登録の確認</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <th:block th:replace="~{fragments/theme :: assets}"></th:block>
 </head>
 <body>
+    <header th:replace="~{fragments/theme :: header}"></header>
     <main class="container">
         <h1 class="page-title">登録の確認</h1>
         <p class="confirm-value">やること：<span th:text="${#strings.isEmpty(todo.title) ? '（入力なし）' : todo.title}"></span></p>

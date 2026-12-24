@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>編集</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <th:block th:replace="~{fragments/theme :: assets}"></th:block>
 </head>
 <body>
+    <header th:replace="~{fragments/theme :: header}"></header>
     <main class="container">
         <h1 class="page-title">編集</h1>
         <form th:action="@{/todos/{id}/confirm(id=${id})}" th:object="${todo}" method="post">
